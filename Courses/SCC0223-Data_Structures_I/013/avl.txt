@@ -1,0 +1,112 @@
+===============================================================================
+UNIVERSIDADE DE SÃO PAULO - ICMC SÃO CARLOS
+Disciplina: SCC0223 / SCC223 - Estruturas de Dados I
+Professora: Profa. Elaine Parros Machado de Sousa
+(Baseado em material do Prof. Rudinei Goularte)
+Conteúdo: Árvores AVL (Aulas 14, 15 e 16)
+===============================================================================
+
+1. CONCEITO E PROPRIEDADES DA ÁRVORE AVL
+-------------------------------------------------------------------------------
+- Definição: Árvore Binária de Busca (ABB) auto-balanceável em que, para todo 
+  nó `p`, as alturas de suas subárvores esquerda e direita nunca diferem em 
+  mais de 1 unidade.
+- Fator de Balanceamento (FB):
+  * Fórmula: $FB(p) = h(T_{E}(p)) - h(T_{D}(p))$
+  * Em uma AVL válida, todo nó possui $FB \in \{-1, 0, +1\}$.
+  * Nota: Se o FB não for armazenado diretamente no nó, ele pode ser 
+    calculado dinamicamente usando o campo `altura` dos filhos esquerdo e 
+    direito (considerando `altura(NULL) = -1`).
+- Regras das Transformações (Rotações):
+  1. Preservar o percurso Em-Ordem (a árvore continua sendo uma ABB válida).
+  2. Restaurar o balanceamento da subárvore ($FB \in \{-1, 0, +1\}$).
+
+2. ROTAÇÕES PARA REBALANCEAMENTO
+-------------------------------------------------------------------------------
+Seja `A` o nó mais jovem (mais profundo) a se tornar desbalanceado ($FB = \pm 2$) 
+e `B` o filho de `A` na direção do desbalanceamento:
+
+A) Rotações Simples (Sinais de FB(A) e FB(B) são IGUAIS):
+  - Rotação Simples à Direita (`rodar_direita`):
+    * Condição: $FB(A) = +2$ e $FB(B) \ge 0$ (inserção à esquerda de `B`).
+    * Mecanismo: `B` assume o lugar de `A`; `A` torna-se filho direito de `B`; 
+      a subárvore direita de `B` ($T_2$) torna-se subárvore esquerda de `A`.
+  - Rotação Simples à Esquerda (`rodar_esquerda`):
+    * Condição: $FB(A) = -2$ e $FB(B) \le 0$ (inserção à direita de `B`).
+    * Mecanismo: `B` assume o lugar de `A`; `A` torna-se filho esquerdo de `B`; 
+      a subárvore esquerda de `B` ($T_2$) torna-se subárvore direita de `A`.
+  - Propriedade das Rotações Simples: A altura final da subárvore rotacionada 
+    permanece igual à altura antes da inserção ($n + 2$), não afetando os 
+    ancestrais acima de `A`.
+
+B) Rotações Duplas (Sinais de FB(A) e FB(B) são OPOSTOS):
+  - Rotação Dupla Esquerda-Direita (`rodar_esquerda_direita`):
+    * Condição: $FB(A) = +2$ e $FB(B) = -1$ (inserção na subárvore direita 
+      de `B`, em torno do neto `C`).
+    * Passo 1: Rotação simples à esquerda no filho `B` (`a->fesq`).
+    * Passo 2: Rotação simples à direita no nó `A` (`a`).
+  - Rotação Dupla Direita-Esquerda (`rodar_direita_esquerda`):
+    * Condição: $FB(A) = -2$ e $FB(B) = +1$ (inserção na subárvore esquerda 
+      de `B`, em torno do neto `C`).
+    * Passo 1: Rotação simples à direita no filho `B` (`a->fdir`).
+    * Passo 2: Rotação simples à esquerda no nó `A` (`a`).
+
+3. INSERÇÃO E REMOÇÃO EM ÁRVORES AVL
+-------------------------------------------------------------------------------
+A) Inserção (`avl_inserir`):
+  - Passo 1: Insere o novo nó como em uma ABB tradicional (recursivamente).
+  - Passo 2: Na "volta" da recursão, atualiza a altura de cada nó ancestral 
+    ($1 + \max(h_{esq}, h_{dir})$) e verifica se $|FB| == 2$:
+    * Se $FB == -2$:
+      - Chave inserida > chave(`fdir`) $\rightarrow$ Rotação Esquerda.
+      - Chave inserida < chave(`fdir`) $\rightarrow$ Rotação Direita-Esquerda.
+    * Se $FB == +2$:
+      - Chave inserida < chave(`fesq`) $\rightarrow$ Rotação Direita.
+      - Chave inserida > chave(`fesq`) $\rightarrow$ Rotação Esquerda-Direita.
+
+B) Remoção (`avl_remover`):
+  - Passo 1 (Remoção estilo ABB):
+    1. Grau 0 (Folha): Remove o nó diretamente.
+    2. Grau 1 (1 Filho): Pela propriedade AVL, a única subárvore é 
+       necessariamente uma folha; copia-se seu valor e remove-se a folha.
+    3. Grau 2 (2 Filhos): Substitui a chave pelo maior valor da subárvore 
+       esquerda (antecessor) ou menor da direita (sucessor), recaindo nos 
+       casos anteriores.
+  - Passo 2 (Rebalanceamento): Na volta da recursão, atualiza alturas e 
+    aplica as rotações simples ou duplas nos nós com $FB = \pm 2$.
+
+4. COMPLEXIDADE COMPUTACIONAL
+-------------------------------------------------------------------------------
+- Busca:    $O(\log_2 n)$
+- Inserção: $O(\log_2 n)$
+- Remoção:  $O(\log_2 n)$
+- Altura Máxima de uma AVL: Aproximadamente $1,44 \log_2 n$ (garante que uma 
+  busca nunca realiza mais do que 44% de comparações extras em relação a uma 
+  ABB perfeitamente balanceada).
+
+5. ESTRUTURA DO TAD AVL EM C (`AVL.h` e `AVL.c`)
+-------------------------------------------------------------------------------
+- Estrutura do Nó (`NO`) e da Árvore (`AVL`):
+  ```c
+  #define max(a, b) ((a > b) ? a : b)
+
+  typedef struct no NO;
+  struct no {
+      ITEM item;
+      NO *fesq;
+      NO *fdir;
+      int altura;
+  };
+
+  struct avl {
+      NO *raiz;
+  };
+  ```
+- Funções Públicas (`AVL.h`):
+  * `AVL *avl_criar(void);`
+  * `void avl_apagar(AVL **arvore);`
+  * `Boolean avl_inserir(AVL *T, ITEM item);`
+  * `Boolean avl_remover(AVL *T, int chave);`
+  * `ITEM *avl_buscar(AVL *T, int chave);`
+  * `int avl_altura(AVL *T);`
+===============================================================================
