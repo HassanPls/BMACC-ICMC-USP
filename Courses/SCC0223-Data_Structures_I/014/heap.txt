@@ -1,0 +1,84 @@
+===============================================================================
+UNIVERSIDADE DE SÃO PAULO - ICMC SÃO CARLOS
+Disciplina: SCC0223 / SCC223 - Estruturas de Dados I
+Professora: Profa. Elaine Parros Machado de Sousa
+(Baseado em material do Prof. Rudinei Goularte)
+Conteúdo: Filas de Prioridade e Heap
+===============================================================================
+
+1. FILAS DE PRIORIDADE
+-------------------------------------------------------------------------------
+- Conceito: Diferente da fila comum (FIFO), os elementos são processados de 
+  acordo com sua importância (prioridade), independente da ordem de chegada.
+- Exemplos de Aplicação: Atendimento preferencial, escalonamento de processos 
+  em sistemas operacionais, análise de sinais prioritários e algoritmos em 
+  grafos (Dijkstra, Prim) ou ordenação (Heapsort).
+- Tipos de Filas de Prioridade:
+  * Decrescente: Elemento de MAIOR prioridade é processado primeiro.
+  * Crescente: Elemento de MENOR prioridade é processado primeiro.
+- TAD Fila de Prioridade:
+  * Elemento (`ITEM`): Par `(chave, informação)`, onde a `chave` indica a 
+    prioridade.
+  * Operações Principais:
+    - `insere(F, x)`: Insere um item `x = (k, i)` com chave `k`.
+    - `remove(F)`: Remove e retorna o item de maior (ou menor) prioridade.
+  * Operações Auxiliares: `proximo(F)` (consulta sem remover), `conta(F)`, 
+    `vazia(F)`, `cheia(F)`.
+
+2. ESTRUTURA DE DADOS HEAP
+-------------------------------------------------------------------------------
+- Definição: Árvore Binária (AB) que satisfaz duas propriedades fundamentais:
+  1. Propriedade de Ordem: Para cada nó `v` (exceto a raiz):
+     * Heap Máximo (Max-Heap): $chave(v) \le chave(pai(v))$ (maior chave na raiz; 
+       implementa fila de prioridade decrescente).
+     * Heap Mínimo (Min-Heap): $chave(v) \ge chave(pai(v))$ (menor chave na raiz; 
+       implementa fila de prioridade crescente).
+  2. Propriedade de Completude: É uma Árvore Binária Completa (ABC):
+     * Todas as folhas estão no nível `d` ou `d - 1`.
+     * O nível `d - 1` está totalmente preenchido.
+     * As folhas do nível `d` estão agrupadas o mais à esquerda possível.
+- Último Nó (`w`): Nó mais à direita no último nível `d`.
+- Altura do Heap: Por ser uma árvore binária completa, um heap com `n` nós 
+  possui profundidade $d = O(\log_2 n)$.
+
+3. OPERAÇÕES NO HEAP (INSERÇÃO E REMOÇÃO)
+-------------------------------------------------------------------------------
+A) Inserção (`insere` + `fix_up`):
+  1. Criar um novo nó `z` imediatamente após o último nó `w` (mantendo a 
+     completude da árvore).
+  2. Armazenar o novo `ITEM` em `z` (que passa a ser o novo `w`).
+  3. Restaurar a ordem (`fix_up` / subir no heap): Comparar o item inserido com 
+     seu pai e trocá-los (`swap`) caminho acima enquanto a propriedade de 
+     ordem for violada, até alcançar a raiz ou um pai válido.
+
+B) Remoção (`remove` + `fix_down`):
+  1. Salvar o item da raiz (maior ou menor prioridade) para retorno.
+  2. Copiar o conteúdo do último nó `w` para a raiz e remover `w` (garantindo 
+     que a árvore continue completa).
+  3. Restaurar a ordem (`fix_down` / descer no heap): Comparar o item na raiz 
+     com seus filhos e trocá-lo caminho abaixo com o filho de MAIOR chave (no 
+     Max-Heap) ou MENOR chave (no Min-Heap), até alcançar um nó folha ou uma 
+     posição em que ambos os filhos respeitem a ordem.
+
+4. IMPLEMENTAÇÃO EM ARRAY (ESTÁTICA)
+-------------------------------------------------------------------------------
+- Mapeamento por Nível (Base 0): Como o heap é uma árvore binária completa, 
+  o array não possui "buracos" no meio; posições livres ficam apenas no final.
+- Relações de Índice para um nó na posição `i`:
+  * Filho Esquerdo: $2 \cdot i + 1$
+  * Filho Direito:  $2 \cdot i + 2$
+  * Nó Pai:         $\lfloor (i - 1) / 2 \rfloor$
+- Estrutura em C (`FILA_PRIOR`):
+  * Mantém `ITEM *vetor[TAM]` e `int fim` (índice do último elemento `w`, 
+    iniciado em `-1`).
+
+5. COMPARAÇÃO DE COMPLEXIDADE (FILAS DE PRIORIDADE)
+-------------------------------------------------------------------------------
++-------------------------+-------------+-------------+-------------+
+| Implementação           | Inserção    | Remoção     | Próximo     |
++-------------------------+-------------+-------------+-------------+
+| Lista Ordenada          | $O(n)$      | $O(1)$      | $O(1)$      |
+| Lista Não-Ordenada      | $O(1)$      | $O(n)$      | $O(n)$      |
+| Heap (Array / Dinâmico) | $O(\log n)$ | $O(\log n)$ | $O(1)$      |
++-------------------------+-------------+-------------+-------------+
+===============================================================================
